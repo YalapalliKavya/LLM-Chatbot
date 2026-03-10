@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Local LLM Chatbot</title>
+    <style>
+        /* General Body */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Chat Container */
+        .chat-container {
+            background: #fff;
+            width: 400px;
+            max-width: 90%;
+            height: 600px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .chat-header {
+            background: #007bff;
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Chat messages */
+        #chat {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #e5e5e5;
+        }
+
+        /* User message */
+        .message.user {
+            align-self: flex-end;
+            background: #007bff;
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 20px 20px 0 20px;
+            max-width: 75%;
+            word-wrap: break-word;
+        }
+
+        /* Bot message */
+        .message.bot {
+            align-self: flex-start;
+            background: #f1f1f1;
+            color: #333;
+            padding: 10px 15px;
+            border-radius: 20px 20px 20px 0;
+            max-width: 75%;
+            word-wrap: break-word;
+        }
+
+        /* Input area */
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background: #fafafa;
+            border-top: 1px solid #ddd;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .input-area button {
+            margin-left: 10px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: none;
+            background: #007bff;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .input-area button:hover {
+            background: #0056b3;
+        }
+
+        /* Scrollbar style */
+        #chat::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chat::-webkit-scrollbar-thumb {
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 3px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">
+        🤖 Local LLM Chatbot
+    </div>
+
+    <div id="chat"></div>
+
+    <div class="input-area">
+        <input id="msg" type="text" placeholder="Type a message..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("msg");
+
+    async function sendMessage() {
+        const message = input.value.trim();
+        if (!message) return;
+
+        // Show user message
+        addMessage(message, "user");
+        input.value = "";
+        chat.scrollTop = chat.scrollHeight;
+
+        try {
+            const res = await fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message })
+            });
+
+            const data = await res.json();
+            addMessage(data.reply, "bot");
+            chat.scrollTop = chat.scrollHeight;
+
+        } catch (err) {
+            addMessage("Error: Could not get response", "bot");
+        }
+    }
+
+    function addMessage(text, sender) {
+        const msgDiv = document.createElement("div");
+        msgDiv.classList.add("message", sender);
+        msgDiv.textContent = text;
+        chat.appendChild(msgDiv);
+    }
+
+    // Send message on Enter key
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendMessage();
+    });
+</script>
+
+</body>
+</html>
